@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ultra UI — Blue/Purple Animated Template</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b1020;
+      --bg-2:#0e1430;
+      --surface:rgba(255,255,255,.06);
+      --surface-2:rgba(255,255,255,.08);
+      --text:#E6E8FF;
+      --muted:#B7B9D8;
+      --primary:#6D5CFF;
+      --primary-2:#7B4DFF;
+      --accent:#0ff; /* used in glows */
+      --danger:#FF4D7E;
+      --success:#2ED573;
+      --warning:#FFD93D;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+      --radius:16px;
+      --glass:backdrop-filter: blur(12px) saturate(120%);
+      --outline:0 0 0 2px color-mix(in oklab, var(--primary) 60%, transparent);
+      --grad:conic-gradient(from 200deg at 50% 50%, #5128F5, #7E2DF4, #A030F5, #19D3FF, #5128F5);
+      --grad-soft:linear-gradient(135deg, rgba(109,92,255,.25), rgba(0,255,255,.08));
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background:radial-gradient(1200px 700px at -10% -20%, #16204a 0, transparent 60%),
+               radial-gradient(900px 600px at 110% 10%, #361e68 0, transparent 60%),
+               linear-gradient(180deg, #070a16, #0b1020 30% 70%, #070a16);
+      color:var(--text); font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial; 
+      overflow:overlay;
+    }
+    ::selection{background:#7048ff66;color:white}
+    .bg-blob{position:fixed; inset:-20%; pointer-events:none; filter:blur(80px) saturate(140%); opacity:.6; z-index:-1; background:var(--grad); animation:spin 30s linear infinite}
+    .noise{position:fixed; inset:0; pointer-events:none; opacity:.05; mix-blend:soft-light; background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="800"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="4" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23n)" opacity="0.25"/></svg>'); background-size:cover; z-index:0}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes float{0%{transform:translateY(0)}50%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+    @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(109,92,255,.0),0 0 24px rgba(109,92,255,.35)}50%{box-shadow:0 0 0 6px rgba(109,92,255,.12),0 0 28px rgba(0,255,255,.28)}}
+
+    .app{display:grid; grid-template-columns:280px 1fr; min-height:100vh}
+
+    aside{
+      position:sticky; top:0; height:100vh; padding:24px; 
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border-right:1px solid rgba(255,255,255,.06); backdrop-filter: blur(18px) saturate(120%);
+    }
+    .brand{display:flex; align-items:center; gap:12px; font-weight:800; letter-spacing:.3px}
+    .brand .logo{width:40px;height:40px;border-radius:12px;background:var(--grad);box-shadow:0 10px 20px rgba(81,40,245,.35); position:relative}
+    .brand .logo::after{content:""; position:absolute; inset:2px; border-radius:10px; background:linear-gradient(135deg,rgba(255,255,255,.35),transparent 40%);}
+
+    .nav{margin-top:24px; display:grid; gap:8px}
+    .nav a{display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--muted); padding:12px 14px; border-radius:12px; background:transparent; transition:.25s; position:relative}
+    .nav a:hover{background:var(--surface); color:var(--text)}
+    .nav a.active{background:linear-gradient(120deg, rgba(109,92,255,.22), rgba(0,255,255,.12)); color:white; box-shadow:inset 0 0 0 1px rgba(109,92,255,.35)}
+    .nav svg{width:18px; height:18px; opacity:.9}
+
+    header{
+      position:sticky; top:0; z-index:10; display:flex; align-items:center; gap:12px; padding:18px 24px; border-bottom:1px solid rgba(255,255,255,.06);
+      background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03)); backdrop-filter: blur(14px) saturate(130%);
+    }
+    .search{flex:1; position:relative}
+    .search input{width:100%; padding:14px 44px; border-radius:14px; border:1px solid rgba(255,255,255,.12); background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03)); color:var(--text); outline:none; transition:.2s}
+    .search input:focus{box-shadow:var(--outline); border-color:transparent}
+    .search .icon{position:absolute; left:12px; top:50%; transform:translateY(-50%); opacity:.7}
+
+    main{padding:28px; display:grid; gap:28px}
+
+    .hero{display:grid; grid-template-columns:1.2fr .8fr; gap:20px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.05)); border:1px solid rgba(255,255,255,.1); border-radius:var(--radius); box-shadow:var(--shadow); position:relative; overflow:hidden}
+    .card .shine{position:absolute; inset:-120% -120% auto auto; width:300%; height:300%; background:radial-gradient(700px 300px at 10% 10%, rgba(255,255,255,.2), transparent 60%); transform:rotate(-15deg); animation:float 8s ease-in-out infinite}
+    .card-body{padding:22px}
+    .title-xl{font-size:28px; font-weight:900}
+    .muted{color:var(--muted)}
+
+    .btn{--h:48px; display:inline-grid; place-items:center; height:var(--h); padding:0 18px; border-radius:14px; border:1px solid rgba(255,255,255,.18); cursor:pointer; user-select:none; transition:transform .05s ease, filter .25s ease, box-shadow .25s ease, background .25s ease; position:relative; overflow:hidden; text-decoration:none; color:var(--text)}
+    .btn:active{transform:translateY(1px)}
+    .btn.primary{background:linear-gradient(135deg, #6D5CFF, #7B4DFF 60%, #19D3FF); color:white; box-shadow:0 10px 30px rgba(109,92,255,.35)}
+    .btn.ghost{background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03))}
+    .btn.outline{background:transparent; border:1px solid color-mix(in oklab, var(--primary) 70%, transparent)}
+    .btn.success{background:linear-gradient(135deg, #1dd1a1,#2ED573)}
+    .btn.danger{background:linear-gradient(135deg,#ff4d7e,#ff6a88)}
+    .btn .ripple{position:absolute; border-radius:999px; transform:scale(0); animation:ripple .6s ease-out forwards; pointer-events:none; background:radial-gradient(circle, rgba(255,255,255,.6), rgba(255,255,255,0) 70%)}
+    @keyframes ripple{to{transform:scale(18); opacity:0}}
+
+    .toolbar{display:flex; gap:10px; flex-wrap:wrap}
+
+    .grid{display:grid; gap:20px}
+    .grid.cols-2{grid-template-columns:1fr 1fr}
+    .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+    .grid.cols-4{grid-template-columns:repeat(4,1fr)}
+
+    .input{display:grid; gap:6px}
+    .input label{font-size:12px; color:var(--muted)}
+    .input .field{position:relative}
+    .input input,.input select,.input textarea{width:100%; padding:14px 14px; border-radius:12px; border:1px solid rgba(255,255,255,.12); background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03)); color:var(--text); outline:none; transition:.2s}
+    .input input:focus,.input select:focus,.input textarea:focus{box-shadow:var(--outline); border-color:transparent}
+    .input .with-icon input{padding-left:42px}
+    .input .with-icon svg{position:absolute; left:12px; top:50%; transform:translateY(-50%); opacity:.7}
+
+    .toggle{--w:48px; --h:28px; position:relative; width:var(--w); height:var(--h); background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.2); border-radius:999px; cursor:pointer; transition:.25s}
+    .toggle::after{content:""; position:absolute; top:3px; left:3px; width:var(--h); height:var(--h); aspect-ratio:1/1; background:linear-gradient(135deg, white, #ccd); border-radius:999px; box-shadow:0 4px 10px rgba(0,0,0,.25); transition:.25s}
+    .toggle.active{background:linear-gradient(135deg, #6D5CFF, #19D3FF)}
+    .toggle.active::after{left:calc(var(--w) - var(--h) - 3px)}
+
+    .checkbox{display:flex; align-items:center; gap:10px; cursor:pointer}
+    .checkbox .box{width:20px;height:20px;border-radius:6px;border:1px solid rgba(255,255,255,.25);background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03)); display:grid;place-items:center; transition:.2s}
+    .checkbox .box svg{opacity:0; transform:scale(.7); transition:.15s}
+    .checkbox.active .box{background:linear-gradient(135deg,#6D5CFF,#19D3FF); border-color:transparent}
+    .checkbox.active .box svg{opacity:1; transform:scale(1)}
+
+    .radio-group{display:flex; gap:12px; flex-wrap:wrap}
+    .radio{border-radius:12px; padding:12px 16px; border:1px solid rgba(255,255,255,.15); background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03)); cursor:pointer; transition:.2s}
+    .radio.active{box-shadow:0 0 0 2px color-mix(in oklab, var(--primary) 70%, transparent), inset 0 0 0 1px rgba(255,255,255,.2)}
+
+    .range{position:relative; padding-top:18px}
+    .range output{position:absolute; top:-6px; translate:-50% -100%; padding:6px 10px; border-radius:10px; background:linear-gradient(135deg, #6D5CFF, #19D3FF); font-size:12px; box-shadow:var(--shadow)}
+    input[type="range"]{appearance:none; width:100%; height:8px; border-radius:999px; background:linear-gradient(90deg,#6D5CFF,var(--accent)); outline:none}
+    input[type="range"]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;border-radius:50%;background:white;border:4px solid #6D5CFF; box-shadow:0 6px 14px rgba(0,0,0,.35)}
+
+    .chips{display:flex; gap:8px; flex-wrap:wrap}
+    .chip{display:flex; align-items:center; gap:8px; padding:6px 10px; border-radius:999px; background:linear-gradient(135deg, rgba(109,92,255,.25), rgba(0,255,255,.12)); border:1px solid rgba(255,255,255,.2)}
+    .chip .x{opacity:.7; cursor:pointer}
+
+    .badge{padding:.2rem .55rem; border-radius:999px; font-size:12px; background:linear-gradient(135deg, rgba(109,92,255,.35), rgba(0,255,255,.15)); border:1px solid rgba(255,255,255,.2)}
+
+    .avatar{width:36px;height:36px;border-radius:50%; background:linear-gradient(135deg,#7B4DFF,#19D3FF); display:grid; place-items:center; font-weight:700}
+    .avatar-group{display:flex}
+    .avatar-group .avatar{border:2px solid rgba(0,0,0,.35)}
+    .avatar-group .avatar:not(:first-child){margin-left:-10px}
+
+    .tabs{display:flex; gap:8px; border-bottom:1px solid rgba(255,255,255,.06)}
+    .tab{padding:10px 14px; border-radius:8px 8px 0 0; cursor:pointer; color:var(--muted)}
+    .tab.active{background:linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.04)); color:white; box-shadow:inset 0 -2px 0 color-mix(in oklab, var(--primary) 60%, transparent)}
+
+    .accordion{border-radius:12px; overflow:hidden; border:1px solid rgba(255,255,255,.1)}
+    .acc-item+.acc-item{border-top:1px solid rgba(255,255,255,.06)}
+    .acc-head{padding:16px 18px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; background:linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03))}
+    .acc-body{padding:0 18px; height:0; overflow:hidden; transition:.25s}
+    .acc-item.open .acc-body{padding:16px 18px; height:auto}
+
+    .progress{height:10px; border-radius:999px; background:rgba(255,255,255,.1); overflow:hidden}
+    .progress span{display:block; height:100%; background:linear-gradient(90deg, #6D5CFF, #19D3FF); width:42%; animation:bar 8s linear infinite}
+    @keyframes bar{0%{width:0}50%{width:78%}100%{width:42%}}
+
+    .meter{height:14px; border-radius:12px; background:rgba(255,255,255,.08); position:relative; overflow:hidden}
+    .meter::after{content:""; position:absolute; inset:2px; border-radius:10px; background:linear-gradient(90deg,#2ED573,#FFD93D,#FF4D7E); width:60%}
+
+    .table{width:100%; border-collapse:separate; border-spacing:0; overflow:hidden; border-radius:14px; border:1px solid rgba(255,255,255,.1)}
+    .table thead th{position:sticky; top:0; background:linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.06)); text-align:left; padding:12px}
+    .table tbody td{padding:12px; border-top:1px solid rgba(255,255,255,.06)}
+    .table tbody tr:hover{background:linear-gradient(90deg, rgba(109,92,255,.08), transparent)}
+
+    .tooltip{position:relative}
+    .tooltip[data-tip]::after{content:attr(data-tip); position:absolute; left:50%; bottom:calc(100% + 8px); translate:-50%; white-space:nowrap; padding:6px 10px; font-size:12px; border-radius:8px; background:linear-gradient(135deg, #6D5CFF, #19D3FF); opacity:0; pointer-events:none; transition:.2s; color:white}
+    .tooltip:hover::after{opacity:1}
+
+    dialog{border:none; border-radius:16px; background:linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.06)); color:var(--text); padding:0; width:min(560px, 92vw)}
+    dialog::backdrop{backdrop-filter: blur(6px); background:#0006}
+    .modal-head{padding:18px 20px; border-bottom:1px solid rgba(255,255,255,.08); display:flex; align-items:center; justify-content:space-between}
+    .modal-body{padding:20px}
+
+    .toast-wrap{position:fixed; right:20px; bottom:20px; display:grid; gap:12px; z-index:50}
+    .toast{display:flex; align-items:center; gap:12px; background:linear-gradient(135deg, rgba(109,92,255,.35), rgba(0,255,255,.15)); padding:12px 16px; border-radius:14px; border:1px solid rgba(255,255,255,.18); transform:translateY(16px); opacity:0; transition:.25s}
+    .toast.show{transform:none; opacity:1}
+
+    .pagination{display:flex; gap:6px; align-items:center}
+    .page{padding:8px 12px; border-radius:10px; background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03)); border:1px solid rgba(255,255,255,.12); cursor:pointer}
+    .page.active{background:linear-gradient(135deg, #6D5CFF, #19D3FF); border-color:transparent}
+
+    .breadcrumbs{display:flex; gap:8px; align-items:center; color:var(--muted)}
+
+    .fab{position:fixed; right:24px; bottom:24px; width:56px; height:56px; border-radius:50%; background:linear-gradient(135deg, #6D5CFF, #19D3FF); display:grid; place-items:center; box-shadow:0 20px 40px rgba(109,92,255,.45); cursor:pointer; animation:glow 3.2s ease-in-out infinite}
+
+    .dropzone{display:grid; place-items:center; text-align:center; padding:24px; border-radius:14px; border:2px dashed rgba(255,255,255,.2); background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03))}
+    .dropzone.drag{border-color:#19D3FF; background:linear-gradient(135deg, rgba(109,92,255,.18), rgba(0,255,255,.10))}
+
+    .skeleton{border-radius:12px; background:linear-gradient(90deg, rgba(255,255,255,.06), rgba(255,255,255,.12), rgba(255,255,255,.06)); background-size:200% 100%; animation:sk 1.4s linear infinite}
+    @keyframes sk{to{background-position:200% 0}}
+
+    ::-webkit-scrollbar{height:12px;width:12px}
+    ::-webkit-scrollbar-track{background:transparent}
+    ::-webkit-scrollbar-thumb{background:linear-gradient(180deg, #6D5CFF, #19D3FF); border-radius:999px}
+
+    .mono{font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas}
+  </style>
+</head>
+<body>
+  <div class="bg-blob"></div>
+  <div class="noise"></div>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          <div>Ultra UI</div>
+          <small class="muted">Blue • Purple Kit</small>
+        </div>
+      </div>
+      <nav class="nav">
+        <a class="active" href="#home">Главная</a>
+        <a href="#controls">Элементы</a>
+        <a href="#forms">Формы</a>
+        <a href="#tables">Таблица</a>
+        <a href="#extras">Прочее</a>
+      </nav>
+      <div style="margin-top:auto; display:grid; gap:12px">
+        <div class="card">
+          <div class="card-body">
+            <div style="display:flex; align-items:center; justify-content:space-between">
+              <span class="muted">Сетевой статус</span>
+              <span class="badge">Онлайн</span>
+            </div>
+            <div class="progress" style="margin-top:12px"><span style="width:72%"></span></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div>
+      <header>
+        <div class="breadcrumbs">
+          <span>Главная</span> <span>›</span> <span class="muted">Шаблон</span>
+        </div>
+        <div class="search">
+          <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.6"/></svg>
+          <input id="search" placeholder="Поиск по шаблону" />
+        </div>
+        <div class="toolbar">
+          <button class="btn ghost tooltip" data-tip="Открыть модал" id="openModal">Модал</button>
+          <button class="btn outline tooltip" data-tip="Показать тост" id="showToast">Тост</button>
+          <button class="btn primary tooltip" data-tip="Скопировать" id="copyBtn">Copy</button>
+          <div class="avatar tooltip" data-tip="Профиль">DJ</div>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero" id="home">
+          <div class="card">
+            <div class="shine"></div>
+            <div class="card-body">
+              <div class="title-xl">Сине‑фиолетовый UI‑набор</div>
+              <p class="muted">Шаблон включает десятки интерактивных элементов, анимации, стеклянные панели, переливчатые градиенты, микровзаимодействия и готовые компоненты для будущих проектов.</p>
+              <div class="toolbar">
+                <a href="#controls" class="btn primary">Смотреть элементы</a>
+                <button class="btn ghost" id="playDemo">Демо</button>
+              </div>
+            </div>
+          </div>
+          <div class="grid cols-1">
+            <div class="card" style="display:grid; grid-template-columns:1fr;">
+              <div class="card-body">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap">
+                  <div>
+                    <div>Статус загрузки</div>
+                    <div class="muted" style="font-size:13px">Анимированный прогресс и индикатор</div>
+                  </div>
+                  <span class="badge">v1.0</span>
+                </div>
+                <div style="margin-top:14px" class="progress"><span style="width:48%"></span></div>
+                <div style="margin-top:14px" class="meter"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="controls" class="grid cols-2">
+          <div class="card">
+            <div class="card-body">
+              <h3>Кнопки</h3>
+              <div class="toolbar">
+                <button class="btn primary">Primary</button>
+                <button class="btn ghost">Ghost</button>
+                <button class="btn outline">Outline</button>
+                <button class="btn success">Success</button>
+                <button class="btn danger">Danger</button>
+              </div>
+              <div style="margin-top:12px" class="toolbar">
+                <button class="btn ghost tooltip" data-tip="Иконка">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 12h18M12 3v18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                  Добавить
+                </button>
+                <button class="btn ghost" disabled style="opacity:.6; cursor:not-allowed">Disabled</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body">
+              <h3>Переключатели</h3>
+              <div style="display:flex; gap:18px; align-items:center; flex-wrap:wrap">
+                <div class="toggle" id="toggleDemo"></div>
+                <label class="checkbox" id="checkDemo">
+                  <span class="box">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 12l4 4 10-10" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                  Чекбокс
+                </label>
+                <div class="radio-group" id="radioGroup">
+                  <div class="radio active" data-value="a">Вариант A</div>
+                  <div class="radio" data-value="b">Вариант B</div>
+                  <div class="radio" data-value="c">Вариант C</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body">
+              <h3>Поля ввода</h3>
+              <div class="grid cols-2">
+                <div class="input with-icon">
+                  <label>Текст</label>
+                  <div class="field">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 7h16M4 12h10M4 17h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                    <input placeholder="Введите текст" id="textInput" />
+                  </div>
+                </div>
+                <div class="input">
+                  <label>E‑mail</label>
+                  <div class="field"><input type="email" placeholder="name@mail.com"></div>
+                </div>
+                <div class="input">
+                  <label>Пароль</label>
+                  <div class="field"><input id="pwd" type="password" placeholder="••••••••" /></div>
+                  <div class="toolbar" style="margin-top:6px"><button class="btn ghost" id="showPwd">Показать</button></div>
+                </div>
+                <div class="input">
+                  <label>Число</label>
+                  <div class="field"><input type="number" value="42"></div>
+                </div>
+                <div class="input">
+                  <label>Выпадающий список</label>
+                  <div class="field">
+                    <select>
+                      <option>Фиолетовый</option>
+                      <option>Синий</option>
+                      <option>Бирюзовый</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="input">
+                  <label>Дата/время</label>
+                  <div class="field" style="display:flex; gap:8px">
+                    <input type="date" value="2025-08-10">
+                    <input type="time" value="12:00">
+                  </div>
+                </div>
+                <div class="input">
+                  <label>Цвет</label>
+                  <div class="field"><input type="color" value="#6D5CFF" style="height:48px"></div>
+                </div>
+                <div class="input">
+                  <label>Текстовая область</label>
+                  <div class="field"><textarea rows="3" placeholder="Сообщение..."></textarea></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body">
+              <h3>Диапазон и теги</h3>
+              <div class="range">
+                <input id="range" type="range" min="0" max="100" value="40">
+                <output id="rangeOut">40</output>
+              </div>
+              <div class="chips" style="margin-top:12px" id="chips">
+                <div class="chip">UI <span class="x">×</span></div>
+                <div class="chip">Анимации <span class="x">×</span></div>
+                <div class="chip">Градиенты <span class="x">×</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body">
+              <h3>Загрузка файлов</h3>
+              <div id="drop" class="dropzone">
+                Перетащите файлы или нажмите
+                <div style="margin-top:8px"><label class="btn outline"><input type="file" multiple hidden id="fileInput">Выбрать</label></div>
+              </div>
+              <div id="files" style="margin-top:12px; display:grid; gap:8px"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body">
+              <h3>Табы и аккордеон</h3>
+              <div class="tabs" id="tabs">
+                <div class="tab active" data-tab="t1">Tab 1</div>
+                <div class="tab" data-tab="t2">Tab 2</div>
+                <div class="tab" data-tab="t3">Tab 3</div>
+              </div>
+              <div id="t1" style="padding:12px 4px">Содержимое первого таба</div>
+              <div id="t2" style="padding:12px 4px; display:none">Контент второго таба</div>
+              <div id="t3" style="padding:12px 4px; display:none">Третий таб с текстом</div>
+
+              <div class="accordion" style="margin-top:14px">
+                <div class="acc-item">
+                  <div class="acc-head">Раздел A <span>+</span></div>
+                  <div class="acc-body">Контент раздела A</div>
+                </div>
+                <div class="acc-item">
+                  <div class="acc-head">Раздел B <span>+</span></div>
+                  <div class="acc-body">Контент раздела B</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body">
+              <h3>Индикаторы и шаги</h3>
+              <div style="display:flex; gap:8px; align-items:center">
+                <span class="badge">Новый</span>
+                <span class="badge" style="background:linear-gradient(135deg, rgba(46,213,115,.35), rgba(0,255,255,.15))">Успех</span>
+                <span class="badge" style="background:linear-gradient(135deg, rgba(255,77,126,.35), rgba(255,217,61,.15))">Внимание</span>
+              </div>
+              <div style="margin-top:14px; display:flex; gap:10px; align-items:center">
+                <div class="avatar">A</div>
+                <div class="avatar-group">
+                  <div class="avatar">B</div>
+                  <div class="avatar">C</div>
+                  <div class="avatar">D</div>
+                </div>
+              </div>
+              <div style="margin-top:14px; display:flex; gap:12px; align-items:center">
+                <div class="step">Шаг 1</div>
+                <div style="height:2px; flex:1; background:linear-gradient(90deg,#6D5CFF,#19D3FF)"></div>
+                <div class="step">Шаг 2</div>
+                <div style="height:2px; flex:1; background:linear-gradient(90deg,#6D5CFF,#19D3FF)"></div>
+                <div class="step">Шаг 3</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body">
+              <h3>Пагинация</h3>
+              <div class="pagination">
+                <button class="page">‹</button>
+                <button class="page active">1</button>
+                <button class="page">2</button>
+                <button class="page">3</button>
+                <button class="page">›</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="forms" class="grid cols-2">
+          <div class="card">
+            <div class="card-body">
+              <h3>Форма обратной связи</h3>
+              <form id="form" class="grid cols-2">
+                <div class="input"><label>Имя</label><div class="field"><input required placeholder="Ваше имя"></div></div>
+                <div class="input"><label>Телефон</label><div class="field"><input required placeholder="+7 XXX XXX-XX-XX"></div></div>
+                <div class="input"><label>Тема</label><div class="field"><select><option>Сотрудничество</option><option>Поддержка</option><option>Другое</option></select></div></div>
+                <div class="input"><label>Компания</label><div class="field"><input placeholder="Название"></div></div>
+                <div class="input" style="grid-column:1/-1"><label>Сообщение</label><div class="field"><textarea rows="4" required placeholder="Расскажите подробно..."></textarea></div></div>
+                <div style="grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap">
+                  <label class="checkbox" id="agree"><span class="box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 12l4 4 10-10" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Соглашаюсь с условиями</label>
+                  <button class="btn primary" type="submit">Отправить</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body">
+              <h3>Скелетоны и лоадер</h3>
+              <div class="grid cols-2">
+                <div class="skeleton" style="height:42px"></div>
+                <div class="skeleton" style="height:42px"></div>
+                <div class="skeleton" style="height:120px; grid-column:1/-1"></div>
+              </div>
+              <div style="display:flex; gap:10px; align-items:center; margin-top:14px">
+                <div class="btn ghost" id="startLoad">Старт загрузки</div>
+                <div class="progress" style="flex:1"><span id="loadBar" style="width:0%"></span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tables">
+          <div class="card">
+            <div class="card-body">
+              <h3>Таблица со сортировкой</h3>
+              <table class="table" id="dataTable">
+                <thead>
+                  <tr>
+                    <th style="cursor:pointer" data-sort="name">Название ▲</th>
+                    <th style="cursor:pointer" data-sort="type">Тип</th>
+                    <th>Статус</th>
+                    <th>Дата</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Кнопка</td><td>Элемент</td><td><span class="badge">Готово</span></td><td>2025‑08‑01</td></tr>
+                  <tr><td>Тост</td><td>Сервис</td><td><span class="badge">В процессе</span></td><td>2025‑08‑03</td></tr>
+                  <tr><td>Модальное окно</td><td>Компонент</td><td><span class="badge">Готово</span></td><td>2025‑07‑28</td></tr>
+                  <tr><td>Табы</td><td>Компонент</td><td><span class="badge">Черновик</span></td><td>2025‑08‑06</td></tr>
+                  <tr><td>Поля ввода</td><td>Элемент</td><td><span class="badge">Готово</span></td><td>2025‑08‑08</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="extras" class="grid cols-3">
+          <div class="card">
+            <div class="card-body">
+              <h3>Подсказки</h3>
+              <div class="toolbar">
+                <button class="btn ghost tooltip" data-tip="Сохранить">Hover</button>
+                <button class="btn ghost tooltip" data-tip="Удалить">Hover</button>
+                <button class="btn ghost tooltip" data-tip="Поделиться">Hover</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body">
+              <h3>Ссылка‑кнопка</h3>
+              <a class="btn outline" href="#" id="copyLink">Копировать ссылку</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body">
+              <h3>Прогресс‑индикатор</h3>
+              <div class="progress"><span style="width:66%"></span></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="fab tooltip" data-tip="Создать">+</div>
+  <div class="toast-wrap" id="toasts"></div>
+
+  <dialog id="modal">
+    <div class="modal-head">
+      <strong>Модал</strong>
+      <button class="btn ghost" id="closeModal">Закрыть</button>
+    </div>
+    <div class="modal-body">
+      <div class="grid cols-2">
+        <div class="input"><label>Имя</label><div class="field"><input placeholder="Имя"></div></div>
+        <div class="input"><label>Город</label><div class="field"><input placeholder="Город"></div></div>
+        <div class="input" style="grid-column:1/-1"><label>Комментарий</label><div class="field"><textarea rows="3" placeholder="Сообщение..."></textarea></div></div>
+      </div>
+      <div class="toolbar" style="margin-top:14px; justify-content:flex-end">
+        <button class="btn ghost" id="cancelModal">Отмена</button>
+        <button class="btn primary">Сохранить</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    const ripple = (e)=>{
+      const btn = e.currentTarget
+      const r = document.createElement('span'); r.className='ripple';
+      const rect=btn.getBoundingClientRect();
+      r.style.left=(e.clientX-rect.left)+'px'; r.style.top=(e.clientY-rect.top)+'px';
+      btn.appendChild(r); setTimeout(()=>r.remove(),600)
+    }
+    document.querySelectorAll('.btn').forEach(b=>b.addEventListener('click',ripple))
+
+    const modal=document.getElementById('modal');
+    document.getElementById('openModal').onclick=()=>modal.showModal()
+    document.getElementById('closeModal').onclick=()=>modal.close()
+    document.getElementById('cancelModal').onclick=()=>modal.close()
+
+    const toasts=document.getElementById('toasts');
+    const showToast=(msg='Готово')=>{const t=document.createElement('div');t.className='toast';t.innerHTML=`<span>🔔</span> ${msg}`;toasts.appendChild(t);requestAnimationFrame(()=>t.classList.add('show')); setTimeout(()=>{t.classList.remove('show'); setTimeout(()=>t.remove(),250)},2600)}
+    document.getElementById('showToast').onclick=()=>showToast('Это тост‑уведомление')
+
+    const pwd=document.getElementById('pwd');
+    document.getElementById('showPwd').onclick=()=>{pwd.type=pwd.type==='password'?'text':'password'}
+
+    const tg=document.getElementById('toggleDemo'); tg.onclick=()=>tg.classList.toggle('active')
+    const cb=document.getElementById('checkDemo'); cb.onclick=()=>cb.classList.toggle('active')
+    document.querySelectorAll('.radio-group .radio').forEach(r=>r.onclick=()=>{r.parentElement.querySelectorAll('.radio').forEach(x=>x.classList.remove('active')); r.classList.add('active')})
+
+    const range=document.getElementById('range'); const out=document.getElementById('rangeOut');
+    const setOut=()=>{const v=+range.value; out.textContent=v; const p=(v-range.min)/(range.max-range.min); out.style.left=(p*100)+'%'}
+    range.oninput=setOut; setOut()
+
+    const chips=document.getElementById('chips'); chips.addEventListener('click',e=>{if(e.target.classList.contains('x')) e.target.parentElement.remove()})
+
+    const tabs=document.getElementById('tabs'); tabs.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{tabs.querySelectorAll('.tab').forEach(x=>x.classList.remove('active')); t.classList.add('active'); ['t1','t2','t3'].forEach(id=>document.getElementById(id).style.display='none'); document.getElementById(t.dataset.tab).style.display='block'})
+
+    document.querySelectorAll('.acc-item .acc-head').forEach(h=>h.onclick=()=>h.parentElement.classList.toggle('open'))
+
+    const drop=document.getElementById('drop'); const list=document.getElementById('files'); const fileInput=document.getElementById('fileInput')
+    const handleFiles=files=>{for(const f of files){const row=document.createElement('div');row.textContent=`${f.name} — ${(f.size/1024).toFixed(1)} KB`; list.appendChild(row)}}
+    ;['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault(); drop.classList.add('drag')}))
+    ;['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault(); drop.classList.remove('drag')}))
+    drop.addEventListener('drop',e=>handleFiles(e.dataTransfer.files))
+    fileInput.onchange=e=>handleFiles(e.target.files)
+
+    const dataTable=document.getElementById('dataTable');
+    const sortBy=(key)=>{const idx={'name':0,'type':1}[key]; const rows=[...dataTable.tBodies[0].rows]; const dir=dataTable.dataset.dir==='asc'?'desc':'asc'; rows.sort((a,b)=>a.cells[idx].textContent.localeCompare(b.cells[idx].textContent)*(dir==='asc'?1:-1)); rows.forEach(r=>dataTable.tBodies[0].appendChild(r)); dataTable.dataset.dir=dir; dataTable.querySelectorAll('th').forEach(th=>{if(th.dataset.sort) th.textContent= th.dataset.sort==='name'?'Название '+(dir==='asc'?'▲':'▼'):'Тип'}) }
+    dataTable.querySelectorAll('th[data-sort]').forEach(th=>th.onclick=()=>sortBy(th.dataset.sort))
+
+    const copy=(txt)=>navigator.clipboard?.writeText(txt).then(()=>showToast('Скопировано'))
+    document.getElementById('copyBtn').onclick=()=>copy('Ultra UI Template')
+    document.getElementById('copyLink').onclick=(e)=>{e.preventDefault(); copy(location.href)}
+
+    document.getElementById('startLoad').onclick=()=>{ const bar=document.getElementById('loadBar'); let i=0; clearInterval(window._loader); window._loader=setInterval(()=>{ i+=4; if(i>100)i=100; bar.style.width=i+'%'; if(i>=100){ clearInterval(window._loader); showToast('Загрузка завершена'); setTimeout(()=>{bar.style.width='0%';},1200);} },120); };
+
+    document.querySelector('.fab').onclick=()=>showToast('Создание...')
+
+    document.getElementById('playDemo').onclick=()=>{ showToast('Демо запущено'); const hero=document.querySelector('.hero .card'); hero.animate([{filter:'brightness(1)'},{filter:'brightness(1.2)'},{filter:'brightness(1)'}],{duration:900, easing:'ease'}); };
+
+    document.getElementById('agree').onclick=()=>document.getElementById('agree').classList.toggle('active')
+
+    document.getElementById('form').addEventListener('submit', e=>{ e.preventDefault(); showToast('Форма отправлена'); });
+  <\/script>
+
+<\/body>
+<\/html>
